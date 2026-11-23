@@ -36,7 +36,7 @@ TO cg_api;
 GRANT INSERT, UPDATE ON access_codes TO cg_api;
 -- Admin console: add companies and fix failing sources. Classifier: job columns only.
 GRANT INSERT, UPDATE ON companies, company_locations, careers_sources TO cg_api;
-GRANT UPDATE (category, category_2, seniority, skills, classified_hash) ON jobs TO cg_api;
+GRANT UPDATE (category, category_2, seniority, skills, classified_hash, employment_type, years_min, years_max) ON jobs TO cg_api;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO cg_crawler, cg_api;
 
 -- Tables added by later migrations get the same read access.
