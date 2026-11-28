@@ -211,6 +211,11 @@ import kotlinx.serialization.Serializable
     val similar: List<JobRef> = emptyList()
 )
 
+@Serializable data class Application(
+    val id: Long = 0, @SerialName("job_id") val jobId: Long = 0, val status: String = "saved",
+    @SerialName("dont_ask") val dontAsk: Boolean = false
+)
+
 @Serializable data class ApplicationCard(
     val id: Long = 0, @SerialName("job_id") val jobId: Long = 0,
     val status: String = "saved",
@@ -228,9 +233,35 @@ import kotlinx.serialization.Serializable
     @SerialName("apply_url") val applyUrl: String? = null,
     @SerialName("company_id") val companyId: Long = 0,
     @SerialName("company_name") val companyName: String = "",
-    @SerialName("logo_url") val logoUrl: String? = null,
+    @SerialName("logo_url") val logoUrl: String? = null
+)
+
+@Serializable data class ApplicationDetail(
+    val application: ApplicationCard = ApplicationCard(),
     val events: List<ApplicationEvent> = emptyList(),
     val rounds: List<InterviewRound> = emptyList()
+)
+
+@Serializable data class AppStats(
+    val saved: Int = 0, val applied: Int = 0, val interview: Int = 0, val offer: Int = 0, val rejected: Int = 0, val withdrawn: Int = 0,
+    @SerialName("response_rate") val responseRate: Double? = null
+)
+
+@Serializable data class ResumeInfo(
+    val uploaded: Boolean = false,
+    @SerialName("original_name") val originalName: String? = null,
+    @SerialName("size_bytes") val sizeBytes: Long = 0,
+    @SerialName("uploaded_at") val uploadedAt: String? = null,
+    @SerialName("parsed_at") val parsedAt: String? = null,
+    @SerialName("consent_text") val consentText: String = ""
+)
+
+@Serializable data class ConsentItem(
+    @SerialName("policy_version") val policyVersion: String = "", @SerialName("accepted_at") val acceptedAt: String? = null
+)
+
+@Serializable data class Consents(
+    @SerialName("consent_text") val consentText: String = "", val items: List<ConsentItem> = emptyList()
 )
 
 @Serializable data class ApplicationEvent(
