@@ -3,11 +3,20 @@ package com.careerglobe.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.Text
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
+import com.careerglobe.app.nav.AppNav
+import com.careerglobe.app.theme.CareerGlobeTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { Text("CareerGlobe") }
+        enableEdgeToEdge()
+        val app = application as App
+        setContent {
+            CompositionLocalProvider(LocalApp provides app) {
+                CareerGlobeTheme(app.prefs.theme) { AppNav() }
+            }
+        }
     }
 }
