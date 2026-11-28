@@ -1,0 +1,81 @@
+name: CareerGlobe
+options:
+  bundleIdPrefix: com.careerglobe
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # The API and sign-in mode. Override in ios/Local.xcconfig (git-ignored), never commit real values.
+    API_URL: "http:/$()/127.0.0.1:8080"
+    WEB_URL: "http:/$()/127.0.0.1:5173"
+    MAP_STYLE_URL: ""
+    FIREBASE_API_KEY: ""
+    GOOGLE_IOS_CLIENT_ID: ""
+    GOOGLE_REVERSED_CLIENT_ID: "com.careerglobe.app"
+  configs:
+    Debug:
+      DEV_AUTH: "YES"
+    Release:
+      DEV_AUTH: "NO"
+configFiles:
+  Debug: Config.xcconfig
+  Release: Config.xcconfig
+packages:
+  MapLibre:
+    url: https://github.com/maplibre/maplibre-gl-native-distribution
+    from: 6.31.0
+targets:
+  CareerGlobe:
+    type: application
+    platform: iOS
+    sources:
+      - path: CareerGlobe
+    dependencies:
+      - package: MapLibre
+        product: MapLibre
+    info:
+      path: CareerGlobe/Info.plist
+      properties:
+        CFBundleDisplayName: CareerGlobe
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIAppFonts: [Manrope.ttf]
+        NSLocationWhenInUseUsageDescription: CareerGlobe uses your location to show companies near you. It is never stored.
+        APIURL: $(API_URL)
+        WebURL: $(WEB_URL)
+        MapStyleURL: $(MAP_STYLE_URL)
+        DevAuth: $(DEV_AUTH)
+        FirebaseAPIKey: $(FIREBASE_API_KEY)
+        GoogleClientID: $(GOOGLE_IOS_CLIENT_ID)
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [$(GOOGLE_REVERSED_CLIENT_ID)]
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.careerglobe.app
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  CareerGlobeTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: CareerGlobeTests
+    dependencies:
+      - target: CareerGlobe
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  CareerGlobe:
+    build:
+      targets:
+        CareerGlobe: all
+    test:
+      targets:
+        - CareerGlobeTests

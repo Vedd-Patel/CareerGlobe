@@ -1,0 +1,5 @@
+// Settings come from project.yml; put your own (API address, dev sign-in, Firebase key) in ios/Local.xcconfig,
+// which is git-ignored. Example:
+//   API_URL = https:/$()/api.example.com
+//   FIREBASE_API_KEY = ...
+#include? "Local.xcconfig"

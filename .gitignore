@@ -30,6 +30,9 @@ android/app/google-services.json
 android/local.properties
 ios/build/
 ios/DerivedData/
+ios/CareerGlobe.xcodeproj/
+ios/Local.xcconfig
+ios/CareerGlobe/Info.plist
 *.xcuserstate
 
 # local data
