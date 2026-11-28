@@ -28,6 +28,7 @@ android {
         versionName = "0.1.0"
         // 10.0.2.2 is the host machine as seen from the emulator.
         buildConfigField("String", "API_URL", "\"${setting("API_URL", "http://10.0.2.2:8080")}\"")
+        buildConfigField("String", "WEB_URL", "\"${setting("WEB_URL", "http://10.0.2.2:5173")}\"")
         buildConfigField("boolean", "DEV_AUTH", setting("DEV_AUTH", "false"))
         buildConfigField("String", "MAP_STYLE_URL", "\"${setting("MAP_STYLE_URL", "")}\"")
         buildConfigField("boolean", "FIREBASE", "$firebaseConfigured")
