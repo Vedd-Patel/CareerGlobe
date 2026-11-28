@@ -100,27 +100,40 @@ import kotlinx.serialization.Serializable
     @SerialName("top_company_id") val topCompanyId: Long = 0
 )
 
-@Serializable data class GlobeResponse(
-    val pins: List<Pin> = emptyList(),
-    val clusters: List<Cluster> = emptyList(),
-    val truncated: Boolean = false
+@Serializable data class PinsResponse(
+    val mode: String = "pins",
+    val items: List<Pin> = emptyList(),
+    @SerialName("updated_at") val updatedAt: String? = null
 )
 
 @Serializable data class CompanyRef(
     val id: Long = 0, val name: String = "", val slug: String = "", val type: String? = null,
-    @SerialName("logo_url") val logoUrl: String? = null,
-    @SerialName("open_jobs") val openJobs: Int = 0,
-    @SerialName("created_at") val createdAt: String? = null
+    @SerialName("logo_url") val logoUrl: String? = null
 )
 
 @Serializable data class CompanyRow(
     val id: Long = 0, val name: String = "", val slug: String = "", val type: String? = null,
     @SerialName("logo_url") val logoUrl: String? = null,
-    val city: String? = null, val state: String? = null,
+    val city: String? = null, val address: String? = null,
     @SerialName("open_jobs") val openJobs: Int = 0,
     val matches: Int = 0,
-    @SerialName("distance_km") val distanceKm: Double? = null,
-    val saved: Boolean = false
+    @SerialName("distance_km") val distanceKm: Double? = null
+)
+
+@Serializable data class SavedCompany(
+    val id: Long = 0, val name: String = "", val slug: String = "", val type: String? = null,
+    @SerialName("logo_url") val logoUrl: String? = null,
+    @SerialName("open_jobs") val openJobs: Int = 0
+)
+
+@Serializable data class SavedCompanies(val items: List<SavedCompany> = emptyList())
+
+@Serializable data class SearchCity(val city: String? = null, val companies: Int = 0, val lat: Double = 0.0, val lon: Double = 0.0)
+
+@Serializable data class SearchResults(
+    val companies: List<CompanyRef> = emptyList(),
+    val jobs: List<JobRef> = emptyList(),
+    val cities: List<SearchCity> = emptyList()
 )
 
 @Serializable data class CompanyList(val items: List<CompanyRow> = emptyList())
