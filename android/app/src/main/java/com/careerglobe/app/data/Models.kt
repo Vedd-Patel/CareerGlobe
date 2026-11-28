@@ -23,10 +23,12 @@ import kotlinx.serialization.Serializable
     @SerialName("new_matches") val newMatches: Int = 0
 )
 
+@Serializable data class MetaCity(val city: String = "", val state: String? = null, val companies: Int = 0)
+
 @Serializable data class Meta(
     val categories: List<String> = emptyList(),
     val seniority: List<String> = emptyList(),
-    val cities: List<String> = emptyList(),
+    val cities: List<MetaCity> = emptyList(),
     val companies: Int = 0,
     @SerialName("open_jobs") val openJobs: Int = 0,
     @SerialName("last_crawl_at") val lastCrawlAt: String? = null,
