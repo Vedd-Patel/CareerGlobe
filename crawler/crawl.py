@@ -20,6 +20,7 @@ from zoneinfo import ZoneInfo
 import config
 import geocode
 import locate
+import offices
 import logos
 import seeds
 import store
@@ -188,6 +189,10 @@ async def main(argv=None) -> int:
             log.info("resuming run %d from %s: %d companies left", run.id, run.started_at.astimezone(IST), len(todo))
         else:
             n = await seeds.load(conn, args.seeds)
+            office_list, office_errors = offices.check(args.seeds)
+            for e in office_errors:
+                log.warning("%s", e)
+            await offices.apply(conn, office_list)  # valid rows still apply; the bad ones are warned about
             pinned, _ = await geocode.pin_locations(conn)
             log.info("loaded %d companies from %s (%d new map pins)", n, args.seeds, pinned)
             if args.only:

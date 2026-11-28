@@ -97,7 +97,7 @@ async def run(conn, client, limit: int = PER_RUN, endpoint: str | None = None) -
             await conn.execute(
                 """UPDATE company_locations
                    SET geo = ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography, geo_approximate = false,
-                       geo_checked_at = now() WHERE id = %s""",
+                       geo_precision = 'office', geo_checked_at = now() WHERE id = %s""",
                 (hit[1], hit[0], loc_id),
             )
         else:

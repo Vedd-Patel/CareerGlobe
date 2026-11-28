@@ -116,6 +116,9 @@ type CompanyLocation struct {
 	IsHq           bool       `json:"is_hq"`
 	GeoCheckedAt   *time.Time `json:"geo_checked_at"`
 	Address        *string    `json:"address"`
+	GeoPrecision   string     `json:"geo_precision"`
+	PlaceName      *string    `json:"place_name"`
+	AddressSource  *string    `json:"address_source"`
 }
 
 type Consent struct {

@@ -1162,6 +1162,8 @@ components:
         state: { type: [string, "null"] }
         is_hq: { type: boolean }
         address: { type: [string, "null"] }
+        geo_precision: { type: string, enum: [office, area, city], description: "office = the building, area = its tech park, city = the city centre" }
+        place_name: { type: [string, "null"], description: "Tech park or building the office is in" }
         lat: { type: number }
         lon: { type: number }
         open_jobs: { type: integer }
@@ -1249,6 +1251,8 @@ components:
               is_hq: { type: boolean }
               geo_approximate: { type: boolean }
               address: { type: [string, "null"] }
+              geo_precision: { type: string, enum: [office, area, city], description: "office = the building, area = its tech park, city = the city centre" }
+              place_name: { type: [string, "null"], description: "Tech park or building the office is in" }
               lat: { type: number }
               lon: { type: number }
         open_jobs:

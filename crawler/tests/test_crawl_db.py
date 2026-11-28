@@ -447,3 +447,37 @@ async def test_watchdog_trigger_is_taken_once_and_not_during_a_run(db):
     await store.finish_run(db, run)
     assert await store.take_trigger(db) is True
     assert await store.take_trigger(db) is False  # already taken
+
+
+async def test_offices_move_a_location_and_record_precision(db):
+    """An office with a tech park becomes an 'area' pin, one with coordinates an 'office' pin, and
+    a company that has neither stays at the city centre."""
+    import offices as off
+
+    await db.execute("INSERT INTO companies (name, slug) VALUES ('Acme', 'acme-off') ON CONFLICT DO NOTHING")
+    area = off.Office("Acme", "Bengaluru", "Block A, Manyata", "Manyata", 13.0475, 77.6203, "area", "https://a.example")
+    exact = off.Office("Acme", "Pune", "Baner Road", None, 18.56, 73.78, "office", "https://a.example")
+    plain = off.Office("Acme", "Chennai", "Guindy", None, None, None, "city", "https://a.example")
+    assert await off.apply(db, [area, exact, plain]) == 3
+    cur = await db.execute(
+        """SELECT l.city, l.geo_precision, l.geo_approximate, l.address, l.place_name, ST_Y(l.geo::geometry)
+           FROM company_locations l JOIN companies c ON c.id = l.company_id WHERE c.slug = 'acme-off' ORDER BY l.city""")
+    rows = {r[0]: r[1:] for r in await cur.fetchall()}
+    assert rows["Bengaluru"][0] == "area" and rows["Bengaluru"][1] is True and rows["Bengaluru"][3] == "Manyata"
+    assert rows["Pune"][0] == "office" and rows["Pune"][1] is False and round(rows["Pune"][4], 2) == 18.56
+    assert rows["Chennai"][0] == "city" and rows["Chennai"][2] == "Guindy"
+
+
+async def test_an_exact_office_is_never_replaced_by_a_coarser_pin(db):
+    """seeds/companies.csv positions (precision office) win over a tech-park pin from offices.csv."""
+    import offices as off
+
+    await db.execute("INSERT INTO companies (name, slug) VALUES ('Exact', 'exact-off') ON CONFLICT DO NOTHING")
+    exact = off.Office("Exact", "Bengaluru", "Tower 1, Exact Park", None, 12.95, 77.70, "office", "https://a.example")
+    await off.apply(db, [exact])
+    area = off.Office("Exact", "Bengaluru", "Somewhere else", "Bellandur", 12.92, 77.67, "area", "https://b.example")
+    await off.apply(db, [area])
+    cur = await db.execute(
+        """SELECT l.geo_precision, l.address, round(ST_Y(l.geo::geometry)::numeric, 2)::float8, l.place_name
+           FROM company_locations l JOIN companies c ON c.id = l.company_id WHERE c.slug = 'exact-off'""")
+    assert await cur.fetchall() == [("office", "Tower 1, Exact Park", 12.95, "Bellandur")]

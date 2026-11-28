@@ -137,7 +137,7 @@ async def load(conn: psycopg.AsyncConnection, path: Path) -> int:
                     # An exact position from the seed file replaces the city-centre pin.
                     await conn.execute(
                         """UPDATE company_locations
-                           SET geo = ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography, geo_approximate = false
+                           SET geo = ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography, geo_approximate = false, geo_precision = 'office'
                            WHERE company_id = %s AND city IS NOT DISTINCT FROM %s AND state IS NOT DISTINCT FROM %s""",
                         (s.lon, s.lat, company_id, s.city, s.state),
                     )

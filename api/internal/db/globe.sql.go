@@ -359,7 +359,7 @@ WITH job_cities AS (
   GROUP BY p.location_id
 )
 SELECT c.id AS company_id, c.name, c.slug, c.type, c.logo_url,
-       l.id AS location_id, l.city, l.state, l.is_hq, l.address,
+       l.id AS location_id, l.city, l.state, l.is_hq, l.address, l.geo_precision, l.place_name,
        ST_Y(l.geo::geometry)::float8 AS lat, ST_X(l.geo::geometry)::float8 AS lon,
        COALESCE(f.open_jobs, 0)::int AS open_jobs, COALESCE(f.matches, 0)::int AS matches
 FROM company_locations l
@@ -397,20 +397,22 @@ type PinsInViewParams struct {
 }
 
 type PinsInViewRow struct {
-	CompanyID  int64   `json:"company_id"`
-	Name       string  `json:"name"`
-	Slug       string  `json:"slug"`
-	Type       *string `json:"type"`
-	LogoUrl    *string `json:"logo_url"`
-	LocationID int64   `json:"location_id"`
-	City       *string `json:"city"`
-	State      *string `json:"state"`
-	IsHq       bool    `json:"is_hq"`
-	Address    *string `json:"address"`
-	Lat        float64 `json:"lat"`
-	Lon        float64 `json:"lon"`
-	OpenJobs   int32   `json:"open_jobs"`
-	Matches    int32   `json:"matches"`
+	CompanyID    int64   `json:"company_id"`
+	Name         string  `json:"name"`
+	Slug         string  `json:"slug"`
+	Type         *string `json:"type"`
+	LogoUrl      *string `json:"logo_url"`
+	LocationID   int64   `json:"location_id"`
+	City         *string `json:"city"`
+	State        *string `json:"state"`
+	IsHq         bool    `json:"is_hq"`
+	Address      *string `json:"address"`
+	GeoPrecision string  `json:"geo_precision"`
+	PlaceName    *string `json:"place_name"`
+	Lat          float64 `json:"lat"`
+	Lon          float64 `json:"lon"`
+	OpenJobs     int32   `json:"open_jobs"`
+	Matches      int32   `json:"matches"`
 }
 
 // Globe: company pins inside the map bounds. Filters are optional (NULL = off).
@@ -454,6 +456,8 @@ func (q *Queries) PinsInView(ctx context.Context, arg PinsInViewParams) ([]PinsI
 			&i.State,
 			&i.IsHq,
 			&i.Address,
+			&i.GeoPrecision,
+			&i.PlaceName,
 			&i.Lat,
 			&i.Lon,
 			&i.OpenJobs,

@@ -11,7 +11,7 @@ import (
 )
 
 const companyLocations = `-- name: CompanyLocations :many
-SELECT id, city, state, country, is_hq, geo_approximate, address,
+SELECT id, city, state, country, is_hq, geo_approximate, address, geo_precision, place_name,
        ST_Y(geo::geometry)::float8 AS lat, ST_X(geo::geometry)::float8 AS lon
 FROM company_locations WHERE company_id = $1 AND geo IS NOT NULL
 ORDER BY is_hq DESC, city
@@ -25,6 +25,8 @@ type CompanyLocationsRow struct {
 	IsHq           bool    `json:"is_hq"`
 	GeoApproximate bool    `json:"geo_approximate"`
 	Address        *string `json:"address"`
+	GeoPrecision   string  `json:"geo_precision"`
+	PlaceName      *string `json:"place_name"`
 	Lat            float64 `json:"lat"`
 	Lon            float64 `json:"lon"`
 }
@@ -46,6 +48,8 @@ func (q *Queries) CompanyLocations(ctx context.Context, companyID int64) ([]Comp
 			&i.IsHq,
 			&i.GeoApproximate,
 			&i.Address,
+			&i.GeoPrecision,
+			&i.PlaceName,
 			&i.Lat,
 			&i.Lon,
 		); err != nil {

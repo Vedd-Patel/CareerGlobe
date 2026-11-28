@@ -36,7 +36,7 @@ WITH job_cities AS (
   GROUP BY p.location_id
 )
 SELECT c.id AS company_id, c.name, c.slug, c.type, c.logo_url,
-       l.id AS location_id, l.city, l.state, l.is_hq, l.address,
+       l.id AS location_id, l.city, l.state, l.is_hq, l.address, l.geo_precision, l.place_name,
        ST_Y(l.geo::geometry)::float8 AS lat, ST_X(l.geo::geometry)::float8 AS lon,
        COALESCE(f.open_jobs, 0)::int AS open_jobs, COALESCE(f.matches, 0)::int AS matches
 FROM company_locations l
