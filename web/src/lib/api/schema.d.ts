@@ -879,6 +879,10 @@ export interface components {
             state?: string | null;
             is_hq?: boolean;
             address?: string | null;
+            /** office = the building, area = its tech park, city = the city centre */
+            geo_precision?: "office" | "area" | "city";
+            /** Tech park or building the office is in */
+            place_name?: string | null;
             lat?: number;
             lon?: number;
             open_jobs?: number;
@@ -962,6 +966,10 @@ export interface components {
                 is_hq?: boolean;
                 geo_approximate?: boolean;
                 address?: string | null;
+                /** office = the building, area = its tech park, city = the city centre */
+                geo_precision?: "office" | "area" | "city";
+                /** Tech park or building the office is in */
+                place_name?: string | null;
                 lat?: number;
                 lon?: number;
             }[];

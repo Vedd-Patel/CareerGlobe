@@ -151,9 +151,12 @@
 				<div class="office-map" use:officeMap={c.locations} aria-label="Map of offices"></div>
 				<div class="chips">
 					{#each c.locations as l (l.id)}
-						<span class="chip"><Icon name="pin" size={14} />{l.city ?? l.state}{l.is_hq ? ' · HQ' : ''}{l.geo_approximate ? ' (approx.)' : ''}</span>
+						<span class="chip"><Icon name="pin" size={14} />{l.city ?? l.state}{l.is_hq ? ' · HQ' : ''}{l.geo_precision === 'office' ? '' : l.geo_precision === 'area' ? ` · ${l.place_name ?? 'area'}` : ' (approx.)'}</span>
 					{/each}
 				</div>
+				{#each c.locations.filter((l) => l.address) as l (l.id)}
+					<p class="t-caption t-3"><b>{l.city ?? l.state}:</b> {l.address}</p>
+				{/each}
 			</section>
 		{/if}
 

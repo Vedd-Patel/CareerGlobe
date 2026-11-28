@@ -38,7 +38,7 @@
 	type Detail = {
 		open_total?: number;
 		careers_url?: string | null;
-		locations: { id?: number; city?: string | null; address?: string | null; lat?: number; lon?: number; geo_approximate?: boolean }[];
+		locations: { id?: number; city?: string | null; address?: string | null; lat?: number; lon?: number; geo_approximate?: boolean; geo_precision?: 'office' | 'area' | 'city'; place_name?: string | null }[];
 		open_jobs: { id: number; title: string; cities?: string[]; work_mode?: string | null; first_seen?: string; score?: number | null }[];
 	};
 	let detail = $state<Detail | null>(null);
@@ -286,7 +286,8 @@
 		addr = null;
 		if (!p || !map) return;
 		const loc = d?.locations?.find((l) => l.id === p.location_id) ?? null;
-		const approx = loc ? loc.geo_approximate !== false : true;
+		const precision = loc?.geo_precision ?? (loc && loc.geo_approximate === false ? 'office' : 'city');
+		const approx = precision !== 'office';
 		const el = document.createElement('div');
 		el.className = `addr${approx ? ' approx' : ''}`;
 		const card = document.createElement('div');
@@ -305,7 +306,7 @@
 		}
 		head.append(name);
 		const sub = document.createElement('span');
-		sub.textContent = `${p.open_jobs ?? 0} open · ${approx ? 'city centre' : 'office'}`;
+		sub.textContent = `${p.open_jobs ?? 0} open · ${precision === 'office' ? 'office' : precision === 'area' ? (loc?.place_name ?? 'area') : 'city centre'}`;
 		card.append(head, sub);
 		const tip = document.createElement('div');
 		tip.className = 'addr-tip';
@@ -596,9 +597,11 @@
 					{@const loc = detail.locations.find((l) => l.id === selected?.location_id)}
 					{#if loc?.address}<p class="t-body address">{loc.address}</p>{/if}
 					<p class="t-caption t-3 where">
-						{loc?.geo_approximate === false
+						{(loc?.geo_precision ?? (loc?.geo_approximate === false ? 'office' : 'city')) === 'office'
 							? 'Pinned at the office.'
-							: `Pinned at the centre of ${loc?.city ?? 'the city'}: the exact office address is not on file yet.`}
+							: loc?.geo_precision === 'area'
+								? `Pinned in ${loc.place_name ?? 'the area'}: the exact building is not on file${loc.address ? '' : ' yet'}.`
+								: `Pinned at the centre of ${loc?.city ?? 'the city'}: the exact office position is not on file yet.`}
 					</p>
 					{@const here = openingsHere(detail, selected)}
 					<div class="openings" aria-label="Openings">
