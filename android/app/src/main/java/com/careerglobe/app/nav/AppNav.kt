@@ -20,7 +20,12 @@ import com.careerglobe.app.screens.ResetScreen
 import com.careerglobe.app.screens.SplashScreen
 import com.careerglobe.app.screens.VerifyEmailScreen
 import com.careerglobe.app.screens.WelcomeScreen
-import com.careerglobe.app.screens.Soon
+import com.careerglobe.app.screens.ApplicationScreen
+import com.careerglobe.app.screens.CompanyScreen
+import com.careerglobe.app.screens.InboxScreen
+import com.careerglobe.app.screens.JobScreen
+import com.careerglobe.app.screens.LegalScreen
+import com.careerglobe.app.screens.SettingsScreen
 import com.careerglobe.app.screens.LevelScreen
 import com.careerglobe.app.screens.LocationsScreen
 import com.careerglobe.app.screens.NotificationsScreen
@@ -100,10 +105,30 @@ fun AppNav() {
         composable(Routes.OnbLocations) { LocationsScreen(onNext = { nav.navigate(Routes.OnbLevel) }) }
         composable(Routes.OnbLevel) { LevelScreen(onNext = { nav.navigate(Routes.OnbNotify) }) }
         composable(Routes.OnbNotify) { NotificationsScreen(onDone = { nav.navigate(Routes.Main) { popUpTo(0) { inclusive = true } } }) }
-        for (r in listOf(Routes.Search, Routes.Inbox, Routes.Settings, Routes.Legal, Routes.Company, Routes.Job, Routes.Application)) {
-            composable(r) { Soon(r) { nav.popBackStack() } }
+        composable(Routes.Company, arguments = listOf(navArgument("id") { type = NavType.LongType })) { e ->
+            CompanyScreen(e.arguments!!.getLong("id"), onBack = { nav.popBackStack() }, onJob = { nav.navigate(Routes.job(it)) })
         }
+        composable(Routes.Job, arguments = listOf(navArgument("id") { type = NavType.LongType })) { e ->
+            JobScreen(e.arguments!!.getLong("id"), onBack = { nav.popBackStack() }, onCompany = { nav.navigate(Routes.company(it)) }, onJob = { nav.navigate(Routes.job(it)) })
+        }
+        composable(Routes.Application, arguments = listOf(navArgument("id") { type = NavType.LongType })) { e ->
+            ApplicationScreen(e.arguments!!.getLong("id"), onBack = { nav.popBackStack() }, onJob = { nav.navigate(Routes.job(it)) })
+        }
+        composable(Routes.Inbox) { InboxScreen(onBack = { nav.popBackStack() }, onLink = { openLink(nav, it) }) }
+        composable(Routes.Settings) { SettingsScreen(onBack = { nav.popBackStack() }, onLegal = { nav.navigate(Routes.legal(it)) }, onSignedOut = { nav.navigate(Routes.Login) { popUpTo(0) { inclusive = true } } }) }
+        composable(Routes.Legal, arguments = listOf(navArgument("kind") { type = NavType.StringType })) { e -> LegalScreen(e.arguments!!.getString("kind") ?: "privacy", onBack = { nav.popBackStack() }) }
     }
 }
 
 private fun kotlinx.coroutines.CoroutineScope.launchRoute(block: suspend () -> Unit) { launch { block() } }
+
+/** A notification's link is a path inside the web app (/jobs/12, /companies/3, /tracker/5); map it to a screen. */
+private fun openLink(nav: NavHostController, link: String) {
+    val parts = link.trim('/').split('/')
+    val id = parts.getOrNull(1)?.toLongOrNull()
+    when {
+        parts.firstOrNull() == "jobs" && id != null -> nav.navigate(Routes.job(id))
+        parts.firstOrNull() == "companies" && id != null -> nav.navigate(Routes.company(id))
+        parts.firstOrNull() == "tracker" && id != null -> nav.navigate(Routes.application(id))
+    }
+}

@@ -15,7 +15,7 @@ class MainActivity : ComponentActivity() {
         val app = application as App
         setContent {
             CompositionLocalProvider(LocalApp provides app) {
-                CareerGlobeTheme(app.prefs.theme) { AppNav() }
+                CareerGlobeTheme(app.themeMode) { AppNav() }
             }
         }
     }

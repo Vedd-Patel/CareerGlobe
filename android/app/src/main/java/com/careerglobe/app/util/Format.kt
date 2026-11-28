@@ -8,7 +8,7 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-private val IN = Locale("en", "IN")
+private val IN = Locale.forLanguageTag("en-IN")
 
 private fun parse(iso: String?): ZonedDateTime? =
     iso?.takeIf { it.isNotBlank() }?.let { runCatching { Instant.parse(it).atZone(ZoneId.systemDefault()) }.getOrNull() }

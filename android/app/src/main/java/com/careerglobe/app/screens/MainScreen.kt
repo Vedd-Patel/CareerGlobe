@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -48,8 +49,16 @@ fun MainScreen(nav: NavHostController) {
     val onCompany: (Long) -> Unit = { nav.navigate(com.careerglobe.app.nav.Routes.company(it)) }
     val onJob: (Long) -> Unit = { nav.navigate(com.careerglobe.app.nav.Routes.job(it)) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    val unread = com.careerglobe.app.LocalApp.current.session.account.collectAsState().value.me?.unreadNotifications ?: 0
     Column(Modifier.fillMaxSize().background(Cg.colors.bg)) {
-        Box(Modifier.weight(1f).fillMaxWidth()) { if (tab == 0) GlobeScreen(onCompany, onJob) else Soon(tabs[tab].label) {} }
+        Box(Modifier.weight(1f).fillMaxWidth()) { when (tab) {
+                0 -> GlobeScreen(onCompany, onJob)
+                1 -> MatchesScreen(onJob = onJob, onProfile = { tab = 4 })
+                2 -> TrackerScreen(onApplication = { nav.navigate(com.careerglobe.app.nav.Routes.application(it)) })
+                3 -> SavedScreen(onCompany, onJob)
+                else -> ProfileScreen(onInbox = { nav.navigate(com.careerglobe.app.nav.Routes.Inbox) }, onSettings = { nav.navigate(com.careerglobe.app.nav.Routes.Settings) },
+                    onReplaceResume = { nav.navigate(com.careerglobe.app.nav.Routes.OnbResume) }, unread = unread)
+            } }
         Hairline()
         Row(Modifier.fillMaxWidth().background(Cg.colors.surface).navigationBarsPadding().height(64.dp)) {
             tabs.forEachIndexed { i, t ->
