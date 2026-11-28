@@ -23,6 +23,10 @@ web/build/
 # android / ios
 android/.gradle/
 android/build/
+android/app/build/
+android/.kotlin/
+android/.idea/
+android/app/google-services.json
 android/local.properties
 ios/build/
 ios/DerivedData/
