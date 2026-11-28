@@ -85,7 +85,7 @@ private struct Preview: View {
         if let d {
             let loc = d.locations.first { $0.id == p.locationId }
             if let a = loc?.address { Text(a).font(.cgBody).foregroundStyle(Cg.text) }
-            Text(loc?.geoApproximate == false ? "Pinned at the office." : "Pinned at the centre of \(loc?.city ?? "the city"): the exact office address is not on file yet.").font(.cgCaption).foregroundStyle(Cg.text3)
+            Text(loc?.geoPrecision == "office" ? "Pinned at the office." : loc?.geoPrecision == "area" ? "Pinned in \(loc?.placeName ?? "the area"): the exact building is not on file." : "Pinned at the centre of \(loc?.city ?? "the city"): the exact office position is not on file yet.").font(.cgCaption).foregroundStyle(Cg.text3)
             SectionLabel(text: "Openings" + (p.city.map { " in \($0)" } ?? ""))
             if (here ?? []).isEmpty { Text(filtered ? "No openings here match your filters." : "No open roles right now.").font(.cgBody).foregroundStyle(Cg.text2) }
             ForEach(Array((here ?? []).prefix(6))) { j in

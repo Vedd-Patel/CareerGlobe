@@ -142,7 +142,10 @@ import kotlinx.serialization.Serializable
     val id: Long = 0, val city: String? = null, val state: String? = null, val country: String = "",
     @SerialName("is_hq") val isHq: Boolean = false,
     @SerialName("geo_approximate") val geoApproximate: Boolean = false,
-    val address: String? = null, val lat: Double = 0.0, val lon: Double = 0.0
+    val address: String? = null, val lat: Double = 0.0, val lon: Double = 0.0,
+    /** office = the building, area = its tech park, city = the city centre */
+    @SerialName("geo_precision") val geoPrecision: String = "city",
+    @SerialName("place_name") val placeName: String? = null
 )
 
 @Serializable data class OpenJob(

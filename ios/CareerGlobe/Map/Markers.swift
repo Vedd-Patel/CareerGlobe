@@ -92,14 +92,15 @@ private struct MarkerView: View {
 
 /// The picked company: a pin whose tip is the office position, with a small label above it.
 struct AddressPin: View {
-    var pin: Pin, x: CGFloat, y: CGFloat, approximate: Bool
+    var pin: Pin, x: CGFloat, y: CGFloat, precision: String, placeName: String?
+    private var approximate: Bool { precision != "office" }
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 if let u = pin.logoUrl, !u.isEmpty { LogoView(url: u, name: pin.name, size: 22) }
                 VStack(alignment: .leading, spacing: 0) {
                     Text(pin.name).font(.manrope(13, .bold)).foregroundStyle(Cg.text).lineLimit(1)
-                    Text("\(pin.openJobs) open · \(approximate ? "city centre" : "office")").font(.manrope(11, .semibold)).foregroundStyle(Cg.text2)
+                    Text("\(pin.openJobs) open · \(precision == "office" ? "office" : precision == "area" ? (placeName ?? "area") : "city centre")").font(.manrope(11, .semibold)).foregroundStyle(Cg.text2)
                 }
             }.padding(.horizontal, 10).padding(.vertical, 6).background(RoundedRectangle(cornerRadius: 14).fill(Cg.surface.opacity(0.94))).overlay(RoundedRectangle(cornerRadius: 14).stroke(Cg.line, lineWidth: 1))
             Image(systemName: "mappin.circle.fill").font(.system(size: 30)).foregroundStyle(approximate ? Cg.pinIdle : Cg.cluster, .white)

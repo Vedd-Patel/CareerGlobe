@@ -166,7 +166,8 @@ private fun MarkerView(m: MarkerUi, onTap: (MarkerUi) -> Unit) {
 
 /** The picked company: a pin whose tip is the office position, with a small label above it. */
 @Composable
-fun AddressPin(p: Pin, x: Float, y: Float, approximate: Boolean, modifier: Modifier = Modifier) {
+fun AddressPin(p: Pin, x: Float, y: Float, precision: String, placeName: String?, modifier: Modifier = Modifier) {
+    val approximate = precision != "office"
     val c = Cg.colors
     Column(
         modifier.layout { measurable, cons ->
@@ -182,7 +183,7 @@ fun AddressPin(p: Pin, x: Float, y: Float, approximate: Boolean, modifier: Modif
             if (!p.logoUrl.isNullOrBlank()) { Logo(p.logoUrl, p.name, 22.dp); Box(Modifier.size(6.dp)) }
             Column {
                 Text(p.name, style = Cg.type.bodyStrong.copy(fontSize = 13.sp, lineHeight = 16.sp), color = c.text)
-                Text("${p.openJobs} open · ${if (approximate) "city centre" else "office"}", style = Cg.type.caption.copy(fontSize = 11.sp), color = c.text2)
+                Text("${p.openJobs} open · ${when (precision) { "office" -> "office"; "area" -> placeName ?: "area"; else -> "city centre" }}", style = Cg.type.caption.copy(fontSize = 11.sp), color = c.text2)
             }
         }
         Canvas(Modifier.size(width = 22.dp, height = 28.dp)) {

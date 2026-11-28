@@ -135,7 +135,7 @@ fun CompanyScreen(id: Long, onBack: () -> Unit, onJob: (Long) -> Unit) {
                     SectionTitle("Offices in India")
                     OfficeMap(co.locations.map { it.lat to it.lon }, Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(Radius.lg)).border(1.dp, Cg.colors.line, RoundedCornerShape(Radius.lg)))
                     com.careerglobe.app.ui.ChipFlow {
-                        co.locations.forEach { l -> CgChip("${l.city ?: l.state ?: ""}${if (l.isHq) " · HQ" else ""}${if (l.geoApproximate) " (approx.)" else ""}", false, leading = Icons.Rounded.Place) }
+                        co.locations.forEach { l -> CgChip("${l.city ?: l.state ?: ""}${if (l.isHq) " · HQ" else ""}${when (l.geoPrecision) { "office" -> ""; "area" -> " · ${l.placeName ?: "area"}"; else -> " (approx.)" }}", false, leading = Icons.Rounded.Place) }
                     }
                 }
 

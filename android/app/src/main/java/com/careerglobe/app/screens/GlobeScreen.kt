@@ -152,7 +152,7 @@ fun GlobeScreen(onCompany: (Long) -> Unit, onJob: (Long) -> Unit) {
             vm.selected?.let { p ->
                 val loc = vm.detail?.locations?.firstOrNull { it.id == p.locationId }
                 val o = controller.project(loc?.lat ?: p.lat, loc?.lon ?: p.lon)
-                if (o != null) { controller.tick.let { }; AddressPin(p, o.x, o.y, loc?.geoApproximate ?: true) }
+                if (o != null) { controller.tick.let { }; AddressPin(p, o.x, o.y, loc?.geoPrecision ?: "city", loc?.placeName) }
             }
             vm.userPos?.let { (la, lo) -> controller.project(la, lo)?.let { YouAreHere(it.x, it.y) } }
         }

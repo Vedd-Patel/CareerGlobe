@@ -58,7 +58,7 @@ struct CompanyScreen: View {
         if !co.locations.isEmpty {
             Text("Offices in India").font(.cgHeading).foregroundStyle(Cg.text)
             OfficeMap(points: co.locations.map { ($0.lat, $0.lon) }).frame(height: 200).clipShape(RoundedRectangle(cornerRadius: Radius.lg)).overlay(RoundedRectangle(cornerRadius: Radius.lg).stroke(Cg.line, lineWidth: 1))
-            FlowLayout { ForEach(co.locations) { l in CgChip("\(l.city ?? l.state ?? "")\(l.isHq ? " · HQ" : "")\(l.geoApproximate ? " (approx.)" : "")", icon: "mappin") } }
+            FlowLayout { ForEach(co.locations) { l in CgChip("\(l.city ?? l.state ?? "")\(l.isHq ? " · HQ" : "")\(l.geoPrecision == "office" ? "" : l.geoPrecision == "area" ? " · \(l.placeName ?? "area")" : " (approx.)")", icon: "mappin") } }
         }
 
         let jobs = co.openJobs, shown = showAll ? jobs : Array(jobs.prefix(20))

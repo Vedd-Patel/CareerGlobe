@@ -115,9 +115,12 @@ struct SearchResults: Decodable {
 
 struct CompanyLocation: Decodable, Hashable, Identifiable {
     var id: Int64 = 0, city: String?, state: String?, isHq = false, geoApproximate = false, address: String?, lat = 0.0, lon = 0.0
+    /// office = the building, area = its tech park, city = the city centre
+    var geoPrecision = "city", placeName: String?
     init(from decoder: Decoder) throws {
         let c = try D(decoder)
         id = c.l("id"); city = c.so("city"); state = c.so("state"); isHq = c.b("is_hq"); geoApproximate = c.b("geo_approximate"); address = c.so("address"); lat = c.d("lat"); lon = c.d("lon")
+        geoPrecision = c.s("geo_precision", "city"); placeName = c.so("place_name")
     }
 }
 struct OpenJob: Decodable, Identifiable, Hashable {

@@ -132,7 +132,11 @@ private fun Preview(vm: GlobeViewModel, p: Pin, onCompany: (Long) -> Unit, onJob
             val loc = d.locations.firstOrNull { it.id == p.locationId }
             loc?.address?.let { Text(it, style = Cg.type.body, color = Cg.colors.text) }
             Text(
-                if (loc?.geoApproximate == false) "Pinned at the office." else "Pinned at the centre of ${loc?.city ?: "the city"}: the exact office address is not on file yet.",
+                when (loc?.geoPrecision) {
+                    "office" -> "Pinned at the office."
+                    "area" -> "Pinned in ${loc.placeName ?: "the area"}: the exact building is not on file."
+                    else -> "Pinned at the centre of ${loc?.city ?: "the city"}: the exact office position is not on file yet."
+                },
                 style = Cg.type.caption, color = Cg.colors.text3
             )
             Label("Openings${p.city?.let { " in $it" } ?: ""}")

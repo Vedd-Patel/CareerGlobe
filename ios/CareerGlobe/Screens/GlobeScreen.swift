@@ -65,7 +65,7 @@ struct GlobeScreen: View {
             MarkerLayer(model: markers, onTap: openGroup)
             if let p = vm.selected {
                 let loc = vm.detail?.locations.first { $0.id == p.locationId }
-                if let o = controller.project(loc?.lat ?? p.lat, loc?.lon ?? p.lon) { AddressPin(pin: p, x: o.x, y: o.y, approximate: loc?.geoApproximate ?? true) }
+                if let o = controller.project(loc?.lat ?? p.lat, loc?.lon ?? p.lon) { AddressPin(pin: p, x: o.x, y: o.y, precision: loc?.geoPrecision ?? "city", placeName: loc?.placeName) }
             }
             if let (la, lo) = vm.userPos, let o = controller.project(la, lo) { YouAreHere(x: o.x, y: o.y) }
         }
