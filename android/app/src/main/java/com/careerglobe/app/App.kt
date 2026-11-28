@@ -18,6 +18,7 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         if (BuildConfig.FIREBASE) FirebaseApp.initializeApp(this)
+        org.maplibre.android.MapLibre.getInstance(this)
         prefs = LocalPrefs(this)
         api = Api()
         session = Session(this, api)

@@ -45,9 +45,11 @@ private val tabs = listOf(
 /** The five tabs from the spec: Globe, Matches, Tracker, Saved, Profile. */
 @Composable
 fun MainScreen(nav: NavHostController) {
+    val onCompany: (Long) -> Unit = { nav.navigate(com.careerglobe.app.nav.Routes.company(it)) }
+    val onJob: (Long) -> Unit = { nav.navigate(com.careerglobe.app.nav.Routes.job(it)) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize().background(Cg.colors.bg)) {
-        Box(Modifier.weight(1f).fillMaxWidth()) { Soon(tabs[tab].label) {} }
+        Box(Modifier.weight(1f).fillMaxWidth()) { if (tab == 0) GlobeScreen(onCompany, onJob) else Soon(tabs[tab].label) {} }
         Hairline()
         Row(Modifier.fillMaxWidth().background(Cg.colors.surface).navigationBarsPadding().height(64.dp)) {
             tabs.forEachIndexed { i, t ->

@@ -11,6 +11,7 @@ class LocalPrefs(context: Context) {
     var welcomed: Boolean get() = p.getBoolean("welcomed", false); set(v) = p.edit().putBoolean("welcomed", v).apply()
     var onboardingSkipped: Boolean get() = p.getBoolean("onboardingSkipped", false); set(v) = p.edit().putBoolean("onboardingSkipped", v).apply()
     var hintSeen: Boolean get() = p.getBoolean("hintSeen", false); set(v) = p.edit().putBoolean("hintSeen", v).apply()
+    var region: String get() = p.getString("region", "in") ?: "in"; set(v) = p.edit().putString("region", v).apply()
     var theme: String get() = p.getString("theme", "light") ?: "light"; set(v) = p.edit().putString("theme", v).apply()
     var recent: List<String>
         get() = (p.getString("recent", "") ?: "").split('\n').filter { it.isNotBlank() }
