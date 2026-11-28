@@ -1,0 +1,32 @@
+# One office per company per city, found by hand from public sources (the company's own contact or
+# locations page first). Columns:
+#   company   exactly as in seeds/companies.csv
+#   city      as the job postings name it (Bengaluru, Gurugram, ...)
+#   address   street address as published
+#   place     optional: a tech park or building from seeds/landmarks.csv
+#   lat,lon   optional: the building's own position, only when a source gives it (precision office)
+#   source    URL of the page the address came from
+#   checked   date the source was read (YYYY-MM-DD)
+# Without lat/lon the pin uses the place's position (precision area); with neither it stays at the
+# city centre and only the address is shown.
+company,city,address,place,lat,lon,source,checked
+Amazon,Bengaluru,"Bagmane Capital Tech Park, Rome South, Bengaluru",,,,https://www.aboutamazon.in/news/amazon-offices/amazon-office-bagmane-bangalore,2026-11-29
+Amazon,Chennai,"World Trade Centre, Perungudi, Chennai",,,,https://press.aboutamazon.com/in/2022/3/amazon-strengthens-its-commitment-to-tamil-nadu-inaugurates-new-office-in-chennai,2026-11-29
+Amazon,Pune,"Gera Commerzone, Kharadi, Pune",,,,https://www.indiainfoline.com/news/markets/amazon-expands-presence-in-pune-with-200000-sq-ft-office-space-lease-in-kharadi,2026-11-29
+Genpact,Noida,"Candor InfoSpace, Tower 08, Plots 20 & 21, Sector 135, Noida",Sector 135,,,https://www.genpact.com/about-us/locations,2026-11-29
+Genpact,Gurugram,"Kore Tech Park, Sector 69, Gurugram",,,,https://www.genpact.com/about-us/locations,2026-11-29
+Genpact,Hyderabad,"Kondapur, Hyderabad",,,,https://www.genpact.com/about-us/locations,2026-11-29
+Genpact,Bengaluru,"18th Main Road, Koramangala, Bengaluru",,,,https://www.genpact.com/about-us/locations,2026-11-29
+Genpact,Jaipur,"Jawaharlal Nehru Marg, Malviya Nagar, Jaipur",,,,https://www.genpact.com/about-us/locations,2026-11-29
+Citi,Mumbai,"First International Financial Centre (FIFC), 9th Floor, C-54 & C-55, G Block, Bandra Kurla Complex, Bandra East, Mumbai 400098",Bandra Kurla Complex,,,https://www.citigroup.com/citi/about/countries-and-jurisdictions/india.html,2026-11-29
+Citi,Pune,"EON IT Park, Pune",,,,https://www.dtnext.in/news/business/citi-opens-new-offices-in-chennai-pune,2026-11-29
+Microsoft,Bengaluru,"Prestige Ferns Galaxy, Sy. No. 7/1, 7/2, 8/1A, Ambalipura, Varthur Hobli, Outer Ring Road, Bengaluru 560103",Bellandur,,,https://www.microsoft.com/en-in/about/contact-us.aspx,2026-11-29
+Microsoft,Pune,"Level 9, Tower 2, World Trade Centre, Kharadi, Pune 411014",,,,https://www.microsoft.com/en-in/about/contact-us.aspx,2026-11-29
+Microsoft,Noida,"KP Towers, Noida",,,,https://news.microsoft.com/source/asia/?p=14200,2026-11-29
+NVIDIA,Pune,"Commerzone (Mindspace Business Parks REIT), Pune",,,,https://www.whalesbook.com/news/English/tech/Nvidia-Takes-Record-India-Office-Space-for-AI-Talent/69efa37135c37de4af34528a,2026-11-29
+State Street,Hyderabad,"Salarpuria Sattva Knowledge City, Plot No. 2, Survey No. 83/1, Raidurg Panmaktha Village, Hyderabad 500081",,,,https://www.statestreet.com/gb/en/about/our-story/office-locations,2026-11-29
+State Street,Pune,"Embassy Tech Zone, Rajiv Gandhi Info Tech Park, Phase II, Hinjawadi, Pune 411057",Hinjawadi,,,https://www.statestreet.com/gb/en/about/our-story/office-locations,2026-11-29
+State Street,Coimbatore,"India Land Tech Park, Tower D, KGISL SEZ, Keeranatham Village, Saravanampatti, Coimbatore 641035",,,,https://www.statestreet.com/gb/en/about/our-story/office-locations,2026-11-29
+State Street,Chennai,"Capitaland International Tech Park, South Wing, Tower 1, 200 Feet Radial Road, Zamin Pallavaram, Chennai 600117",,,,https://www.statestreet.com/gb/en/about/our-story/office-locations,2026-11-29
+State Street,Bengaluru,"RMZ Ecoworld, Devarabeesanahalli, Bengaluru 560103",,,,https://www.statestreet.com/gb/en/about/our-story/office-locations,2026-11-29
+Groww,Bengaluru,"Vaishnavi Tech Park, South Tower, 3rd Floor, Sarjapur Main Road, Bellandur, Bengaluru 560103",Bellandur,,,https://www.citigroup.com/rcs/citigpa/storage/public/India/regulatory-disclosures/groww-price-band-ad.pdf,2026-11-29
