@@ -21,6 +21,12 @@ import com.careerglobe.app.screens.SplashScreen
 import com.careerglobe.app.screens.VerifyEmailScreen
 import com.careerglobe.app.screens.WelcomeScreen
 import com.careerglobe.app.screens.Soon
+import com.careerglobe.app.screens.LevelScreen
+import com.careerglobe.app.screens.LocationsScreen
+import com.careerglobe.app.screens.NotificationsScreen
+import com.careerglobe.app.screens.ResumeScreen
+import com.careerglobe.app.screens.ReviewScreen
+import com.careerglobe.app.screens.RolesScreen
 
 /** Where to go once someone is signed in: the code screen, the removed notice, email verification, onboarding, or the globe. */
 suspend fun routeAfterSignIn(app: com.careerglobe.app.App, nav: NavHostController) {
@@ -88,8 +94,13 @@ fun AppNav() {
         composable(Routes.Verify) { VerifyEmailScreen(onVerified = { routeAfterSignIn(app, nav) }) }
         composable(Routes.Reset) { ResetScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.Main) { MainScreen(nav) }
-        for (r in listOf(Routes.OnbResume, Routes.OnbReview, Routes.OnbRoles, Routes.OnbLocations, Routes.OnbLevel, Routes.OnbNotify,
-            Routes.Search, Routes.Inbox, Routes.Settings, Routes.Legal, Routes.Company, Routes.Job, Routes.Application)) {
+        composable(Routes.OnbResume) { ResumeScreen(onUploaded = { nav.navigate(Routes.OnbReview) }, onSkip = { nav.navigate(Routes.OnbRoles) }, onLegal = { nav.navigate(Routes.legal(it)) }) }
+        composable(Routes.OnbReview) { ReviewScreen(onConfirmed = { nav.navigate(Routes.OnbRoles) }) }
+        composable(Routes.OnbRoles) { RolesScreen(onNext = { nav.navigate(Routes.OnbLocations) }) }
+        composable(Routes.OnbLocations) { LocationsScreen(onNext = { nav.navigate(Routes.OnbLevel) }) }
+        composable(Routes.OnbLevel) { LevelScreen(onNext = { nav.navigate(Routes.OnbNotify) }) }
+        composable(Routes.OnbNotify) { NotificationsScreen(onDone = { nav.navigate(Routes.Main) { popUpTo(0) { inclusive = true } } }) }
+        for (r in listOf(Routes.Search, Routes.Inbox, Routes.Settings, Routes.Legal, Routes.Company, Routes.Job, Routes.Application)) {
             composable(r) { Soon(r) { nav.popBackStack() } }
         }
     }
