@@ -125,7 +125,9 @@ def test_in_india(locations, want):
     ("Bangaluru Karnataka India", ["Bengaluru"]),
     ("Banglore", ["Bengaluru"]),
     ("Calicut", ["Kozhikode"]),
-    ("Uttar Pradesh", []), ("MH", []), ("Virtual", []), ("NA", []), ("XXXXX", []), ("1/124", []),
+    # A state on its own is kept as the state, so the map can use the company's office there.
+    ("Uttar Pradesh", ["Uttar Pradesh"]), ("MH", ["Maharashtra"]), ("GJ", ["Gujarat"]), ("Goa, India", ["Goa"]),
+    ("Karnataka", ["Karnataka"]), ("Virtual", []), ("NA", []), ("XXXXX", []), ("1/124", []),
     ("PLOT NO-1", []), ("India Remote", []), ("India - Remote", []), ("India Offsite", []),
     ("Roorkee", ["Roorkee"]),
 ])

@@ -50,6 +50,17 @@ NOT_A_CITY = {
     "west bengal", "madhya pradesh", "uttarakhand", "himachal pradesh", "mh", "ka", "gj", "tn", "up", "dl",
     "na", "n/a", "virtual", "onshore", "offshore", "offsite", "xxxxx", "0000", ".", "field", "latam",
 }
+# A location that names only a state ("Karnataka", "KA", "GJ"): kept as the state's name, so the map
+# can put the job at the company's office in that state instead of at its headquarters.
+STATE_NAMES = {
+    s.lower(): s for s in (
+        "Andhra Pradesh", "Assam", "Bihar", "Chhattisgarh", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand",
+        "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Odisha", "Punjab", "Rajasthan", "Tamil Nadu",
+        "Telangana", "Uttar Pradesh", "Uttarakhand", "West Bengal",
+    )
+}
+STATE_CODES = {"ka": "Karnataka", "mh": "Maharashtra", "gj": "Gujarat", "tn": "Tamil Nadu", "tg": "Telangana",
+               "hr": "Haryana", "wb": "West Bengal", "kl": "Kerala", "rj": "Rajasthan"}
 # "Hybrid in Santa Clara, CA", "Remote - Bengaluru", "Onsite: Pune"
 _MODE_PREFIX = re.compile(r"^\s*(hybrid|remote|on-?site|in[- ]office|wfh)\s*(in\b|[-–:])\s*", re.IGNORECASE)
 
@@ -67,8 +78,8 @@ def _place(text: str) -> str:
 
 def cities_from(locations: list[str]) -> list[str]:
     """Known Indian cities found anywhere in the strings; otherwise the first
-    comma part of each string if it looks like a place. Never guesses one city
-    for "India" or "Multiple locations"."""
+    comma part of each string if it looks like a place, or a state's name when
+    that is all there is. Never guesses one city for "India" or "Multiple locations"."""
     found: list[str] = []
     for loc in locations:
         if not loc:
@@ -77,7 +88,10 @@ def cities_from(locations: list[str]) -> list[str]:
         hits = [CITY_ALIASES[m.lower()] for m in _CITY_RE.findall(loc)]
         if not hits:
             first = _place(re.split(r"[,(]", _MODE_PREFIX.sub("", loc), maxsplit=1)[0])
-            if first and first.lower() not in NOT_A_CITY and not first.lower().startswith(("remote", "anywhere")):
+            low = first.lower()
+            if low in STATE_NAMES or low in STATE_CODES:
+                hits = [STATE_NAMES.get(low) or STATE_CODES[low]]
+            elif first and low not in NOT_A_CITY and not low.startswith(("remote", "anywhere")):
                 hits = [first]
         for city in hits:
             if city not in found:
