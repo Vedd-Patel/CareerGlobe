@@ -85,22 +85,24 @@ fun CompanyScreen(id: Long, onBack: () -> Unit, onJob: (Long) -> Unit) {
     var city by remember { mutableStateOf("") }
     var allCities by remember { mutableStateOf(listOf<String>()) }
     var showAll by remember { mutableStateOf(false) }
+    // Remote roles sit in their own tab; a remote job is drawn at the headquarters.
+    var remoteTab by remember { mutableStateOf(false) }
     var reporting by remember { mutableStateOf(false) }
     var report by remember { mutableStateOf("") }
     var reported by remember { mutableStateOf(false) }
-    val filtering = f.employment.isNotEmpty() || f.exp.isNotEmpty() || f.minSalaryLpa > 0 || f.remote || city.isNotEmpty()
+    val filtering = f.employment.isNotEmpty() || f.exp.isNotEmpty() || f.minSalaryLpa > 0 || city.isNotEmpty()
 
     LaunchedEffect(id) {
         c = null; error = ""; f = Filters(); city = ""
         try {
             val r = app.api.get<CompanyDetail>("/v1/companies/$id"); c = r
-            allCities = r.openJobs.flatMap { it.cities }.distinct().sorted()
+            allCities = r.locations.mapNotNull { it.city }.distinct().sorted()
         } catch (e: ApiError) { error = if (e.status == 404) "This company is not in CareerGlobe." else "Could not load the company." } catch (e: Exception) { error = "Could not load the company." }
     }
     LaunchedEffect(f, city) {
         val cur = c ?: return@LaunchedEffect
         showAll = false
-        runCatching { app.api.get<CompanyDetail>("/v1/companies/$id", f.jobTypeQuery() + mapOf("remote" to f.remote, "city" to city)) }
+        runCatching { app.api.get<CompanyDetail>("/v1/companies/$id", f.jobTypeQuery() + mapOf("city" to city)) }
             .onSuccess { r -> c = cur.copy(openJobs = r.openJobs, openTotal = r.openTotal) }
     }
 
@@ -139,19 +141,23 @@ fun CompanyScreen(id: Long, onBack: () -> Unit, onJob: (Long) -> Unit) {
                     }
                 }
 
-                val jobs = co.openJobs
+                val remoteCount = co.openJobs.count { it.workMode == "remote" }
+                val jobs = co.openJobs.filter { (it.workMode == "remote") == remoteTab }
                 val shown = if (showAll) jobs else jobs.take(20)
-                SectionTitle("Open jobs (${if (filtering) "${jobs.size} of ${co.openTotal.takeIf { it > 0 } ?: jobs.size}" else jobs.size})")
+                SectionTitle("Open jobs (${if (filtering) "${co.openJobs.size} of ${co.openTotal.takeIf { it > 0 } ?: co.openJobs.size}" else co.openJobs.size})")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CgChip("At an office (${co.openJobs.size - remoteCount})", !remoteTab, { remoteTab = false })
+                    CgChip("Remote ($remoteCount)", remoteTab, { remoteTab = true })
+                }
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     EMPLOYMENT.forEach { t -> CgChip(t.label, t.id in f.employment, { f = f.copy(employment = if (t.id in f.employment) f.employment - t.id else f.employment + t.id) }) }
-                    CgChip("Remote", f.remote, { f = f.copy(remote = !f.remote) })
                     allCities.take(8).forEach { ct -> CgChip(ct, city == ct, { city = if (city == ct) "" else ct }) }
                     EXPERIENCE.forEach { b -> CgChip(b.label, f.exp == b.id, { f = f.copy(exp = if (f.exp == b.id) "" else b.id) }) }
                     SALARY_LPA.forEach { n -> CgChip("₹$n+ LPA", f.minSalaryLpa == n, { f = f.copy(minSalaryLpa = if (f.minSalaryLpa == n) 0 else n) }) }
                     if (filtering) CgChip("Clear filters", false, { f = Filters(); city = "" })
                 }
                 if (shown.isEmpty()) EmptyState(
-                    if (filtering) "No jobs match these filters" else "No open jobs right now",
+                    if (filtering) "No jobs match these filters" else if (remoteTab) "No remote jobs right now" else "No open jobs right now",
                     if (filtering) "Try a different type, location or experience, or clear the filters." else "Save this company and we'll tell you when it posts something new.", Icons.Rounded.Inventory2
                 )
                 // Grouped by category, best-scoring group first.
