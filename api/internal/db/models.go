@@ -184,6 +184,12 @@ type Job struct {
 	YearsMax       *int16     `json:"years_max"`
 }
 
+type JobPlacement struct {
+	JobID      int64 `json:"job_id"`
+	CompanyID  int64 `json:"company_id"`
+	LocationID int64 `json:"location_id"`
+}
+
 type Match struct {
 	UserID     int64           `json:"user_id"`
 	JobID      int64           `json:"job_id"`

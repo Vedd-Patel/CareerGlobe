@@ -76,7 +76,10 @@ WHERE j.company_id = $2::bigint AND j.status = 'open'
   AND ($6::text[] IS NULL OR j.employment_type = ANY($6::text[]))
   AND ($7::int IS NULL OR (COALESCE(j.years_min, 0) <= $8::int AND COALESCE(j.years_max, 99) >= $7::int))
   AND ($9::int IS NULL OR j.salary_max >= $9::int)
-  AND ($10::text IS NULL OR EXISTS (SELECT 1 FROM unnest(j.cities) c WHERE lower(c) = lower($10)))
+  -- The city is a pin's: the jobs drawn at the company's office there (see the job_placements view).
+  AND ($10::text IS NULL OR EXISTS (
+        SELECT 1 FROM job_placements p JOIN company_locations l ON l.id = p.location_id
+        WHERE p.job_id = j.id AND lower(l.city) = lower($10)))
 ORDER BY j.category NULLS LAST, m.score DESC NULLS LAST, j.first_seen DESC
 LIMIT 500
 `

@@ -3,11 +3,9 @@
 -- (or, with no job filters and hiring_only off, always).
 
 -- name: PinsInView :many
-WITH job_cities AS (
-  -- One row per job and city it is in (a job with no city counts once, with a NULL city).
-  SELECT j.id AS job_id, j.company_id, jc.city
+WITH fj AS (
+  SELECT j.id AS job_id
   FROM jobs j
-  CROSS JOIN LATERAL unnest(CASE WHEN cardinality(j.cities) = 0 THEN ARRAY[NULL]::text[] ELSE j.cities END) AS jc(city)
   WHERE j.status = 'open'
     AND (sqlc.narg(category)::text IS NULL OR j.category = sqlc.narg(category) OR j.category_2 = sqlc.narg(category))
     AND (NOT sqlc.arg(remote_only)::bool OR j.work_mode = 'remote')
@@ -16,16 +14,9 @@ WITH job_cities AS (
     AND (sqlc.narg(exp_min)::int IS NULL OR (COALESCE(j.years_min, 0) <= sqlc.narg(exp_max)::int AND COALESCE(j.years_max, 99) >= sqlc.narg(exp_min)::int))
     AND (sqlc.narg(min_salary)::int IS NULL OR j.salary_max >= sqlc.narg(min_salary)::int)
 ), placed AS (
-  -- Each job counts at the company location in its own city; one with no city, or
-  -- in a city that has no pin, counts at the company's headquarters.
-  SELECT jc.job_id, COALESCE(here.id, hq.id) AS location_id
-  FROM job_cities jc
-  LEFT JOIN LATERAL (SELECT l.id FROM company_locations l
-                     WHERE l.company_id = jc.company_id AND l.geo IS NOT NULL AND lower(l.city) = lower(jc.city)
-                     ORDER BY l.id LIMIT 1) here ON true
-  LEFT JOIN LATERAL (SELECT l.id FROM company_locations l
-                     WHERE l.company_id = jc.company_id AND l.geo IS NOT NULL AND l.is_hq
-                     ORDER BY l.id LIMIT 1) hq ON true
+  -- Where each job is drawn: its city's office, else its state's, else the headquarters
+  -- (remote jobs always the headquarters). See the job_placements view.
+  SELECT pl.job_id, pl.location_id FROM fj JOIN job_placements pl ON pl.job_id = fj.job_id
 ), filtered AS (
   SELECT p.location_id,
          count(*)::int AS open_jobs,
@@ -54,11 +45,9 @@ LIMIT sqlc.arg(max_pins)::int;
 
 -- name: ClustersInView :many
 -- Zoomed out: pins snapped to a grid of `cell` degrees, one row per occupied cell.
-WITH job_cities AS (
-  -- One row per job and city it is in (a job with no city counts once, with a NULL city).
-  SELECT j.id AS job_id, j.company_id, jc.city
+WITH fj AS (
+  SELECT j.id AS job_id
   FROM jobs j
-  CROSS JOIN LATERAL unnest(CASE WHEN cardinality(j.cities) = 0 THEN ARRAY[NULL]::text[] ELSE j.cities END) AS jc(city)
   WHERE j.status = 'open'
     AND (sqlc.narg(category)::text IS NULL OR j.category = sqlc.narg(category) OR j.category_2 = sqlc.narg(category))
     AND (NOT sqlc.arg(remote_only)::bool OR j.work_mode = 'remote')
@@ -67,16 +56,9 @@ WITH job_cities AS (
     AND (sqlc.narg(exp_min)::int IS NULL OR (COALESCE(j.years_min, 0) <= sqlc.narg(exp_max)::int AND COALESCE(j.years_max, 99) >= sqlc.narg(exp_min)::int))
     AND (sqlc.narg(min_salary)::int IS NULL OR j.salary_max >= sqlc.narg(min_salary)::int)
 ), placed AS (
-  -- Each job counts at the company location in its own city; one with no city, or
-  -- in a city that has no pin, counts at the company's headquarters.
-  SELECT jc.job_id, COALESCE(here.id, hq.id) AS location_id
-  FROM job_cities jc
-  LEFT JOIN LATERAL (SELECT l.id FROM company_locations l
-                     WHERE l.company_id = jc.company_id AND l.geo IS NOT NULL AND lower(l.city) = lower(jc.city)
-                     ORDER BY l.id LIMIT 1) here ON true
-  LEFT JOIN LATERAL (SELECT l.id FROM company_locations l
-                     WHERE l.company_id = jc.company_id AND l.geo IS NOT NULL AND l.is_hq
-                     ORDER BY l.id LIMIT 1) hq ON true
+  -- Where each job is drawn: its city's office, else its state's, else the headquarters
+  -- (remote jobs always the headquarters). See the job_placements view.
+  SELECT pl.job_id, pl.location_id FROM fj JOIN job_placements pl ON pl.job_id = fj.job_id
 ), filtered AS (
   SELECT p.location_id,
          count(*)::int AS open_jobs,

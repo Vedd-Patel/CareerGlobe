@@ -26,7 +26,10 @@ WHERE j.company_id = sqlc.arg(company_id)::bigint AND j.status = 'open'
   AND (sqlc.narg(employment)::text[] IS NULL OR j.employment_type = ANY(sqlc.narg(employment)::text[]))
   AND (sqlc.narg(exp_min)::int IS NULL OR (COALESCE(j.years_min, 0) <= sqlc.narg(exp_max)::int AND COALESCE(j.years_max, 99) >= sqlc.narg(exp_min)::int))
   AND (sqlc.narg(min_salary)::int IS NULL OR j.salary_max >= sqlc.narg(min_salary)::int)
-  AND (sqlc.narg(city)::text IS NULL OR EXISTS (SELECT 1 FROM unnest(j.cities) c WHERE lower(c) = lower(sqlc.narg(city))))
+  -- The city is a pin's: the jobs drawn at the company's office there (see the job_placements view).
+  AND (sqlc.narg(city)::text IS NULL OR EXISTS (
+        SELECT 1 FROM job_placements p JOIN company_locations l ON l.id = p.location_id
+        WHERE p.job_id = j.id AND lower(l.city) = lower(sqlc.narg(city))))
 ORDER BY j.category NULLS LAST, m.score DESC NULLS LAST, j.first_seen DESC
 LIMIT 500;
 

@@ -481,3 +481,37 @@ async def test_an_exact_office_is_never_replaced_by_a_coarser_pin(db):
         """SELECT l.geo_precision, l.address, round(ST_Y(l.geo::geometry)::numeric, 2)::float8, l.place_name
            FROM company_locations l JOIN companies c ON c.id = l.company_id WHERE c.slug = 'exact-off'""")
     assert await cur.fetchall() == [("office", "Tower 1, Exact Park", 12.95, "Bellandur")]
+
+
+async def test_jobs_are_placed_at_city_then_state_then_headquarters(db):
+    """job_placements: a job sits at its city's office, else its state's, else the headquarters;
+    a remote job always sits at the headquarters."""
+    cur = await db.execute("INSERT INTO companies (name, slug) VALUES ('Placed', 'placed-co') RETURNING id")
+    cid = (await cur.fetchone())[0]
+    ids = {}
+    for city, state, hq in (("Bengaluru", "Karnataka", True), ("Pune", "Maharashtra", False)):
+        cur = await db.execute(
+            """INSERT INTO company_locations (company_id, city, state, is_hq, geo)
+               VALUES (%s, %s, %s, %s, ST_SetSRID(ST_MakePoint(77, 13), 4326)::geography) RETURNING id""",
+            (cid, city, state, hq))
+        ids[city] = (await cur.fetchone())[0]
+    jobs = {
+        "pune": (["Pune"], "onsite"), "state-only": (["Maharashtra"], "onsite"),
+        "karnataka": (["Karnataka"], "hybrid"), "nowhere": ([], None), "overseas": (["London"], "onsite"),
+        "remote-pune": (["Pune"], "remote"), "two": (["Pune", "Chennai"], "onsite"),
+    }
+    for key, (cities, mode) in jobs.items():
+        await db.execute(
+            """INSERT INTO jobs (company_id, job_key, title, apply_url, cities, work_mode)
+               VALUES (%s, %s, %s, 'https://x.example', %s, %s)""", (cid, key, key, cities, mode))
+    cur = await db.execute(
+        """SELECT j.title, array_agg(DISTINCT p.location_id ORDER BY p.location_id)
+           FROM jobs j JOIN job_placements p ON p.job_id = j.id WHERE j.company_id = %s GROUP BY j.title""", (cid,))
+    got = {t: locs for t, locs in await cur.fetchall()}
+    blr, pune = ids["Bengaluru"], ids["Pune"]
+    assert got == {
+        "pune": [pune], "state-only": [pune],  # a state-only job goes to the office in that state
+        "karnataka": [blr], "nowhere": [blr], "overseas": [blr],
+        "remote-pune": [blr],  # remote: the headquarters, whatever city it names
+        "two": sorted([pune, blr]),  # Chennai has no office: that part falls back to the headquarters
+    }
