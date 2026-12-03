@@ -26,20 +26,22 @@
 	let employment = $state<string[]>([]);
 	let exp = $state('');
 	let minSalaryLpa = $state(0);
-	let remote = $state(false);
+	// Remote roles are listed apart from the ones at an office; a remote job is drawn at the headquarters.
+	let tab = $state<'office' | 'remote'>('office');
 	let city = $state('');
 	let allCities = $state<string[]>([]);
-	const filtering = $derived(employment.length > 0 || !!exp || minSalaryLpa > 0 || remote || !!city);
+	const filtering = $derived(employment.length > 0 || !!exp || minSalaryLpa > 0 || !!city);
 	function clearFilters() {
 		employment = [];
 		exp = '';
 		minSalaryLpa = 0;
-		remote = false;
 		city = '';
 	}
 
 	const id = $derived(Number(page.params.id));
-	const jobs = $derived(c?.open_jobs ?? []);
+	const allJobs = $derived(c?.open_jobs ?? []);
+	const remoteCount = $derived(allJobs.filter((j) => j.work_mode === 'remote').length);
+	const jobs = $derived(allJobs.filter((j) => (j.work_mode === 'remote') === (tab === 'remote')));
 	const shown = $derived(showAll ? jobs : jobs.slice(0, 20));
 	// Open roles grouped by category, best-scoring group first (S18).
 	const groups = $derived.by(() => {
@@ -66,7 +68,7 @@
 			const m = document.createElement('span');
 			m.className = 'pin-hit';
 			const dot = document.createElement('span');
-			dot.className = `pin ${pinKind({ open_jobs: jobs.length })}`;
+			dot.className = `pin ${pinKind({ open_jobs: allJobs.length })}`;
 			m.append(dot);
 			new maplibregl.Marker({ element: m }).setLngLat(pt).addTo(map);
 		}
@@ -81,7 +83,8 @@
 		api.get<Company>(`/v1/companies/${id}`).then(
 			(r) => {
 				c = r;
-				allCities = [...new Set((r.open_jobs ?? []).flatMap((j) => j.cities ?? []))].sort();
+				// The pins' cities: a job is listed under the office it is drawn at.
+				allCities = [...new Set((r.locations ?? []).map((l) => l.city ?? ''))].filter(Boolean).sort();
 			},
 			(e) => (error = e instanceof ApiError && e.status === 404 ? 'This company is not in CareerGlobe.' : 'Could not load the company.')
 		);
@@ -89,7 +92,7 @@
 
 	// Changing a filter asks the server for just the jobs that pass it.
 	$effect(() => {
-		const params = { ...jobTypeQuery({ employment, exp, minSalaryLpa }), remote: remote || undefined, city: city || undefined };
+		const params = { ...jobTypeQuery({ employment, exp, minSalaryLpa }), city: city || undefined };
 		untrack(() => {
 			if (!c) return;
 			showAll = false;
@@ -161,13 +164,16 @@
 		{/if}
 
 		<section class="stack">
-			<h2 class="t-heading">Open jobs <span class="t-3">({filtering ? `${jobs.length} of ${c.open_total ?? jobs.length}` : jobs.length})</span></h2>
+			<h2 class="t-heading">Open jobs <span class="t-3">({filtering ? `${allJobs.length} of ${c.open_total ?? allJobs.length}` : allJobs.length})</span></h2>
+			<div class="chips" role="tablist" aria-label="Where the jobs are">
+				<button class="chip {tab === 'office' ? 'on' : ''}" role="tab" aria-selected={tab === 'office'} onclick={() => (tab = 'office')}>At an office ({allJobs.length - remoteCount})</button>
+				<button class="chip {tab === 'remote' ? 'on' : ''}" role="tab" aria-selected={tab === 'remote'} onclick={() => (tab = 'remote')}>Remote ({remoteCount})</button>
+			</div>
 			<div class="chips" aria-label="Filter these jobs">
 				{#each EMPLOYMENT as t (t.id)}
 					<button class="chip {employment.includes(t.id) ? 'on' : ''}" aria-pressed={employment.includes(t.id)}
 						onclick={() => (employment = employment.includes(t.id) ? employment.filter((x) => x !== t.id) : [...employment, t.id])}>{t.label}</button>
 				{/each}
-				<button class="chip {remote ? 'on' : ''}" aria-pressed={remote} onclick={() => (remote = !remote)}>Remote</button>
 				<select class="chip" bind:value={city} aria-label="Location">
 					<option value="">All locations</option>
 					{#each allCities as ct (ct)}<option value={ct}>{ct}</option>{/each}
@@ -188,7 +194,7 @@
 					<JobCard job={{ ...j, job_id: j.id ?? 0, title: j.title ?? '', first_seen: j.posted_at ?? j.first_seen }} />
 				{/each}
 			{:else}
-				<EmptyState icon="box" title={filtering ? 'No jobs match these filters' : 'No open jobs right now'}>
+				<EmptyState icon="box" title={filtering ? 'No jobs match these filters' : tab === 'remote' ? 'No remote jobs right now' : 'No open jobs right now'}>
 					<p class="t-body t-2">{filtering ? 'Try a different type, location or experience, or clear the filters.' : "Save this company and we'll tell you when it posts something new."}</p>
 				</EmptyState>
 			{/each}
