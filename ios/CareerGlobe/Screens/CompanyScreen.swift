@@ -12,11 +12,13 @@ struct CompanyScreen: View {
     @State private var city = ""
     @State private var allCities: [String] = []
     @State private var showAll = false
+    // Remote roles sit in their own tab; a remote job is drawn at the headquarters.
+    @State private var remoteTab = false
     @State private var reporting = false
     @State private var report = ""
     @State private var reported = false
 
-    private var filtering: Bool { !f.employment.isEmpty || !f.exp.isEmpty || f.minSalaryLpa > 0 || f.remote || !city.isEmpty }
+    private var filtering: Bool { !f.employment.isEmpty || !f.exp.isEmpty || f.minSalaryLpa > 0 || !city.isEmpty }
 
     var body: some View {
         DetailPage {
@@ -26,13 +28,13 @@ struct CompanyScreen: View {
         }
         .task(id: id) {
             c = nil; error = ""; f = Filters(); city = ""
-            do { let r: CompanyDetail = try await app.api.get("/v1/companies/\(id)"); c = r; allCities = Array(Set(r.openJobs.flatMap(\.cities))).sorted() }
+            do { let r: CompanyDetail = try await app.api.get("/v1/companies/\(id)"); c = r; allCities = Array(Set(r.locations.compactMap(\.city))).sorted() }
             catch let e as ApiError { error = e.status == 404 ? "This company is not in CareerGlobe." : "Could not load the company." } catch { self.error = "Could not load the company." }
         }
-        .task(id: "\(f.employment)|\(f.exp)|\(f.minSalaryLpa)|\(f.remote)|\(city)") {
+        .task(id: "\(f.employment)|\(f.exp)|\(f.minSalaryLpa)|\(city)") {
             guard let cur = c else { return }
             showAll = false
-            let q: [String: Any?] = ["remote": f.remote, "city": city]
+            let q: [String: Any?] = ["city": city]
             if let r: CompanyDetail = try? await app.api.get("/v1/companies/\(id)", q.merging(f.jobTypeQuery(), uniquingKeysWith: { a, _ in a })) { var n = cur; n.openJobs = r.openJobs; n.openTotal = r.openTotal; c = n }
         }
     }
@@ -61,19 +63,23 @@ struct CompanyScreen: View {
             FlowLayout { ForEach(co.locations) { l in CgChip("\(l.city ?? l.state ?? "")\(l.isHq ? " · HQ" : "")\(l.geoPrecision == "office" ? "" : l.geoPrecision == "area" ? " · \(l.placeName ?? "area")" : " (approx.)")", icon: "mappin") } }
         }
 
-        let jobs = co.openJobs, shown = showAll ? jobs : Array(jobs.prefix(20))
-        Text("Open jobs (\(filtering ? "\(jobs.count) of \(co.openTotal > 0 ? co.openTotal : jobs.count)" : "\(jobs.count)"))").font(.cgHeading).foregroundStyle(Cg.text)
+        let remoteCount = co.openJobs.filter { $0.workMode == "remote" }.count
+        let jobs = co.openJobs.filter { ($0.workMode == "remote") == remoteTab }, shown = showAll ? jobs : Array(jobs.prefix(20))
+        Text("Open jobs (\(filtering ? "\(co.openJobs.count) of \(co.openTotal > 0 ? co.openTotal : co.openJobs.count)" : "\(co.openJobs.count)"))").font(.cgHeading).foregroundStyle(Cg.text)
+        HStack(spacing: 8) {
+            CgChip("At an office (\(co.openJobs.count - remoteCount))", selected: !remoteTab) { remoteTab = false }
+            CgChip("Remote (\(remoteCount))", selected: remoteTab) { remoteTab = true }
+        }
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(EMPLOYMENT) { t in CgChip(t.label, selected: f.employment.contains(t.id)) { f.employment = f.employment.contains(t.id) ? f.employment.filter { $0 != t.id } : f.employment + [t.id] } }
-                CgChip("Remote", selected: f.remote) { f.remote.toggle() }
                 ForEach(allCities.prefix(8), id: \.self) { ct in CgChip(ct, selected: city == ct) { city = city == ct ? "" : ct } }
                 ForEach(EXPERIENCE) { b in CgChip(b.label, selected: f.exp == b.id) { f.exp = f.exp == b.id ? "" : b.id } }
                 ForEach(SALARY_LPA, id: \.self) { n in CgChip("₹\(n)+ LPA", selected: f.minSalaryLpa == n) { f.minSalaryLpa = f.minSalaryLpa == n ? 0 : n } }
                 if filtering { CgChip("Clear filters") { f = Filters(); city = "" } }
             }
         }
-        if shown.isEmpty { EmptyStateView(title: filtering ? "No jobs match these filters" : "No open jobs right now", text: filtering ? "Try a different type, location or experience, or clear the filters." : "Save this company and we'll tell you when it posts something new.", icon: "shippingbox") }
+        if shown.isEmpty { EmptyStateView(title: filtering ? "No jobs match these filters" : remoteTab ? "No remote jobs right now" : "No open jobs right now", text: filtering ? "Try a different type, location or experience, or clear the filters." : "Save this company and we'll tell you when it posts something new.", icon: "shippingbox") }
         // Grouped by category, best-scoring group first.
         let groups = Dictionary(grouping: shown) { $0.category ?? "Other" }.sorted { a, b in
             let ma = a.value.map { $0.score ?? 0 }.max() ?? 0, mb = b.value.map { $0.score ?? 0 }.max() ?? 0
